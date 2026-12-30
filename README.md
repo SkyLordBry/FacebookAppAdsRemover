@@ -185,6 +185,8 @@ LSPatch and NPatch have a signature bypass of their own: leave it on. `hooks/Sig
 
 The current LSPatch is rootless (it inserts the Xposed loader into the target APK), and NPatch is rootless as well. Their managers can use Shizuku instead of root: install Shizuku, grant it the permission, install the LSPatch/NPatch manager APK, and the manager can patch with Shizuku available. This app also installs APKs through Shizuku: **Install APK via Shizuku** picks the patched APK and runs `pm install` via Shizuku, so no root is needed to install the module APK or the patched Facebook APK.
 
+Get the latest NPatch from its [releases](https://github.com/7723mod/NPatch/releases) (latest v1.1.0; docs at https://npatch.nkbe.top/en/). LSPatch's published releases stop at v0.6 (2023), so build [LSPatch](https://github.com/LSPosed/LSPatch) from source for the rootless code.
+
 ### Downloader
 
 Contextual download actions target the Reel or Story you are actually viewing, with the quality picker bound to that media ID; **Copy URL** copies only the currently selected quality; media can be handed to the browser instead of the in-module downloader; copied links can trigger quick-download. Reels get native **Download** and **Repost** sidebar buttons, and Stories get **Repost** in the three-dot menu. Repost reuses the existing Facebook Page posting flow (the page list comes from `graph.facebook.com`, the token from the live session).
