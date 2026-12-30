@@ -9,6 +9,9 @@
         android:protectionLevel="signature" />
     <uses-permission android:name="tn.loukious.facebookappadsremover.permission.SESSION_BACKUP" />
 
+    <!-- Shizuku: optional privileged actions (e.g. APK install) without root. -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
     <!-- Broadcasts to Facebook and LSPatch manager push discovery need package visibility (API 30+). -->
     <queries>
         <package android:name="com.facebook.katana" />
@@ -104,5 +107,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/report_paths" />
         </provider>
+
+        <!-- Shizuku provider for privileged actions without root. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:enabled="true"
+            android:exported="true"
+            android:multiprocess="false"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
     </application>
 </manifest>

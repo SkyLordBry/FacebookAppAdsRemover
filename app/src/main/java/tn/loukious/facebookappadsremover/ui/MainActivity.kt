@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import io.github.libxposed.service.XposedService
+import rikka.shizuku.Shizuku
 import tn.loukious.facebookappadsremover.core.AdSettingsMigration
 import tn.loukious.facebookappadsremover.core.SessionBackup
 import tn.loukious.facebookappadsremover.core.ApkPermissions
@@ -85,8 +86,11 @@ class MainActivity : ComponentActivity(), SettingsModel {
 
     override var prepareMessage by mutableStateOf<String?>(null)
         private set
+    override var shizukuMessage by mutableStateOf<String?>(null)
+        private set
     private var original: Uri? = null
     private var preparing = false
+    private var installingShizuku = false
 
     private val chooseApk = registerForActivityResult(ActivityResultContracts.OpenDocument()) { chosen ->
         original = chosen ?: return@registerForActivityResult
@@ -97,6 +101,18 @@ class MainActivity : ComponentActivity(), SettingsModel {
         val source = original
         original = null
         if (source != null && target != null) prepare(source, target)
+    }
+    private val chooseApkForShizuku = registerForActivityResult(ActivityResultContracts.OpenDocument()) { chosen ->
+        if (chosen != null) installPickedApk(chosen)
+    }
+    private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
+        runOnUiThread {
+            shizukuMessage = if (grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                "Shizuku permission granted. Tap install again."
+            } else {
+                "Shizuku permission denied"
+            }
+        }
     }
 
     override val reportLoading: Boolean get() = ui.report != null
@@ -126,6 +142,7 @@ class MainActivity : ComponentActivity(), SettingsModel {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        runCatching { Shizuku.addRequestPermissionResultListener(shizukuPermissionListener) }
         launcherVisible = LauncherIcon.isVisible(this)
         facebookVersion = FacebookVersions.detect(this)
         // A fresh launch can recover a picker whose task was discarded; a
@@ -336,6 +353,7 @@ class MainActivity : ComponentActivity(), SettingsModel {
     override fun onDestroy() {
         ModuleServiceConnection.stopObserving(onService)
         reportTimeout?.let(window.decorView::removeCallbacks)
+        runCatching { Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener) }
         super.onDestroy()
     }
 
@@ -367,6 +385,34 @@ class MainActivity : ComponentActivity(), SettingsModel {
         // Some file apps don't know the type of an APK.
         runCatching { chooseApk.launch(arrayOf(APK, "application/octet-stream")) }
             .onFailure { prepareMessage = "There is no app to choose files with" }
+    }
+
+    override fun installApkViaShizuku() {
+        if (installingShizuku) return
+        if (!ShizukuInstall.isAvailable()) {
+            shizukuMessage = "Shizuku is not running"
+            return
+        }
+        if (!ShizukuInstall.hasPermission()) {
+            shizukuMessage = "Requesting Shizuku permission…"
+            ShizukuInstall.requestPermissionIfNeeded()
+            return
+        }
+        runCatching { chooseApkForShizuku.launch(arrayOf(APK, "application/octet-stream")) }
+            .onFailure { shizukuMessage = "There is no app to choose files with" }
+    }
+
+    private fun installPickedApk(uri: Uri) {
+        if (installingShizuku) return
+        installingShizuku = true
+        shizukuMessage = "Installing via Shizuku…"
+        thread(name = "shizuku-install") {
+            val error = ShizukuInstall.installApk(this, uri)
+            runOnUiThread {
+                installingShizuku = false
+                shizukuMessage = if (error == null) "Installed successfully via Shizuku" else error
+            }
+        }
     }
 
     private fun prepare(source: Uri, target: Uri) {

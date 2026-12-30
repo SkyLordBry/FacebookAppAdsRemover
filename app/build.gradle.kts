@@ -116,6 +116,10 @@ dependencies {
     // Node.attr); bundling the same library keeps the port behavior-identical.
     implementation("org.jsoup:jsoup:1.17.2")
 
+    // Shizuku: optional privileged actions (APK install) without root.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
+
     testImplementation("junit:junit:4.13.2")
     testImplementation("javax.inject:javax.inject:1")
     testImplementation("io.github.libxposed:api:102.0.0")

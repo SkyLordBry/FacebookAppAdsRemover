@@ -100,6 +100,9 @@ interface SettingsModel {
     /** Outcome of the last [prepareApk], for display. */
     val prepareMessage: String?
     fun prepareApk()
+    /** Outcome of the last Shizuku install, for display. */
+    val shizukuMessage: String?
+    fun installApkViaShizuku()
     val reportLoading: Boolean
     fun saveReport()
     fun shareReport()
@@ -512,11 +515,19 @@ private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit)
                         "Opens Facebook and downloads the menu from Facebook the first time", Trailing.None,
                     ) { model.openInternalMenu() }
                 }
-                SectionExtra.INSTALL_BESIDE -> rows += { shape ->
-                    NavigationRow(
-                        shape, R.drawable.ic_layers, "Install beside Messenger and Instagram",
-                        model.prepareMessage ?: "Choose an original Facebook APK before you patch it", Trailing.None,
-                    ) { model.prepareApk() }
+                SectionExtra.INSTALL_BESIDE -> {
+                    rows += { shape ->
+                        NavigationRow(
+                            shape, R.drawable.ic_layers, "Install beside Messenger and Instagram",
+                            model.prepareMessage ?: "Choose an original Facebook APK before you patch it", Trailing.None,
+                        ) { model.prepareApk() }
+                    }
+                    rows += { shape ->
+                        NavigationRow(
+                            shape, R.drawable.ic_download, "Install APK via Shizuku",
+                            model.shizukuMessage ?: "Install a prepared/patched APK without root (requires Shizuku)", Trailing.None,
+                        ) { model.installApkViaShizuku() }
+                    }
                 }
                 SectionExtra.NONE -> {}
             }
