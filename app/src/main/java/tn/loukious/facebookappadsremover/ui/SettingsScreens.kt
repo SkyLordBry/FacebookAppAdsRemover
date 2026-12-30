@@ -538,7 +538,8 @@ private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit)
                 Footnote(
                     "Android refuses a patched Facebook while Messenger or Instagram from Meta is installed. This saves a copy " +
                         "of the installed Facebook base APK without that conflict. Patch the copy instead, with this module. " +
-                        "The patched app can't share a login with the others.",
+                        "The patched app can't share a login with the others. " +
+                        "Install the patched APK with Install APK via Shizuku (requires Shizuku running).",
                 )
             }
         }

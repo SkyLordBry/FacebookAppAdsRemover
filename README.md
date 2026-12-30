@@ -96,6 +96,7 @@ Everything below is available from the module's settings app. The defaults shown
 14. **Patched Facebook** (without root)
     - **Signature bypass** *(ON by default)* — shows a re-signed Facebook its original signature.
     - **Install beside Messenger and Instagram** — prepares an APK that can be patched and installed next to Meta's other apps.
+    - **Install APK via Shizuku** — installs the patched APK through Shizuku, without root.
 
 15. **Module**
     - **Show launcher icon** — show or hide the module's launcher icon without disabling the module itself.
@@ -181,6 +182,8 @@ One of those is **MobileConfig**. Facebook's server only sends the names of its 
 Meta's apps all declare the same two permissions, which Android refuses when their signatures differ. **Install beside Messenger and Instagram** saves a copy of an original Facebook APK (`base.apk` of a bundle) with those names changed (`core/ApkPermissions.kt`); patch that copy. The module uses the new names in the running app (`hooks/SharedPermissionNames.kt`). The copy keeps Meta's signature block, from which the patchers read the original certificate. Such a Facebook can't share a login with Meta's other apps.
 
 LSPatch and NPatch have a signature bypass of their own: leave it on. `hooks/SignatureBypass.kt` only acts when Facebook still sees a foreign signature, and never in an original Facebook.
+
+The current LSPatch is rootless (it inserts the Xposed loader into the target APK), and NPatch is rootless as well. Their managers can use Shizuku instead of root: install Shizuku, grant it the permission, install the LSPatch/NPatch manager APK, and the manager can patch with Shizuku available. This app also installs APKs through Shizuku: **Install APK via Shizuku** picks the patched APK and runs `pm install` via Shizuku, so no root is needed to install the module APK or the patched Facebook APK.
 
 ### Downloader
 

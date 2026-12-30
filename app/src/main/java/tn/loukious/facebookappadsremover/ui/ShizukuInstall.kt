@@ -16,18 +16,21 @@ object ShizukuInstall {
 
     fun isAvailable(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
 
-    fun hasPermission(): Boolean = runCatching {
-        if (!isAvailable()) return false
-        if (Shizuku.isPreV11()) return false
-        if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) return true
-        if (Shizuku.shouldShowRequestPermissionRationale()) return false
-        false
-    }.getOrDefault(false)
+    fun hasPermission(): Boolean {
+        if (!isAvailable() || Shizuku.isPreV11()) return false
+        return runCatching { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED }
+            .getOrDefault(false)
+    }
 
     /** Returns true if a permission request was launched. */
     fun requestPermissionIfNeeded(): Boolean {
         if (!isAvailable() || Shizuku.isPreV11()) return false
-        if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) return false
+        val granted = runCatching { Shizuku.checkSelfPermission() }
+            .getOrDefault(PackageManager.PERMISSION_DENIED)
+        if (granted == PackageManager.PERMISSION_GRANTED) return false
+        // The system only shows the request dialog the first time; if it
+        // already asked, the user has to grant it from settings.
+        if (runCatching { Shizuku.shouldShowRequestPermissionRationale() }.getOrDefault(false)) return false
         runCatching { Shizuku.requestPermission(PERMISSION_REQUEST_CODE) }
         return true
     }
@@ -38,7 +41,9 @@ object ShizukuInstall {
      */
     fun installApk(context: Context, uri: Uri): String? = runCatching {
         if (!isAvailable()) return "Shizuku is not running"
-        if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+        val granted = runCatching { Shizuku.checkSelfPermission() }
+            .getOrDefault(PackageManager.PERMISSION_DENIED)
+        if (granted != PackageManager.PERMISSION_GRANTED) {
             return "Shizuku permission not granted"
         }
 
