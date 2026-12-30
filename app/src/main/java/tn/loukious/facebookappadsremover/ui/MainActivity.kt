@@ -380,7 +380,7 @@ class MainActivity : ComponentActivity(), SettingsModel {
         val fb = runCatching {
             packageManager.getApplicationInfo("com.facebook.katana", 0)
         }.getOrNull()
-        val baseApk = fb?.publicSourceDir?.let(::java.io.File)
+        val baseApk = fb?.publicSourceDir?.let { java.io.File(it) }
         if (baseApk == null || !baseApk.exists()) {
             prepareMessage = "Facebook app not found"
             return
@@ -426,7 +426,7 @@ class MainActivity : ComponentActivity(), SettingsModel {
         prepareMessage = "Preparing…"
         thread(name = "prepare-apk") {
             val failure = runCatching {
-                val sourceFile = if (source.scheme == "file") source.path?.let(::java.io.File) else null
+                val sourceFile = if (source.scheme == "file") source.path?.let { java.io.File(it) } else null
                 val output = checkNotNull(contentResolver.openOutputStream(target, "wt")) { "The copy can't be saved" }
                 output.buffered().use { out ->
                     if (sourceFile != null) {
