@@ -525,7 +525,7 @@ private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit)
                     rows += { shape ->
                         NavigationRow(
                             shape, R.drawable.ic_download, "Install APK via Shizuku",
-                            model.shizukuMessage ?: "Install a prepared/patched APK without root (requires Shizuku)", Trailing.None,
+                            model.shizukuMessage ?: "Install an APK (module or patched Facebook) without root (requires Shizuku)", Trailing.None,
                         ) { model.installApkViaShizuku() }
                     }
                 }
