@@ -92,11 +92,6 @@ class MainActivity : ComponentActivity(), SettingsModel {
     private var preparing = false
     private var installingShizuku = false
 
-    private val chooseApk = registerForActivityResult(ActivityResultContracts.OpenDocument()) { chosen ->
-        original = chosen ?: return@registerForActivityResult
-        runCatching { saveApk.launch("Facebook-to-patch.apk") }
-            .onFailure { prepareMessage = "There is no app to save files with" }
-    }
     private val saveApk = registerForActivityResult(ActivityResultContracts.CreateDocument(APK)) { target ->
         val source = original
         original = null
@@ -382,9 +377,20 @@ class MainActivity : ComponentActivity(), SettingsModel {
 
     override fun prepareApk() {
         if (preparing) return
-        // Some file apps don't know the type of an APK.
-        runCatching { chooseApk.launch(arrayOf(APK, "application/octet-stream")) }
-            .onFailure { prepareMessage = "There is no app to choose files with" }
+        val fb = runCatching {
+            packageManager.getApplicationInfo("com.facebook.katana", 0)
+        }.getOrNull()
+        val baseApk = fb?.publicSourceDir?.let(::java.io.File)
+        if (baseApk == null || !baseApk.exists()) {
+            prepareMessage = "Facebook app not found"
+            return
+        }
+        original = Uri.fromFile(baseApk)
+        runCatching { saveApk.launch("Facebook-to-patch.apk") }
+            .onFailure {
+                original = null
+                prepareMessage = "There is no app to save files with"
+            }
     }
 
     override fun installApkViaShizuku() {
@@ -420,11 +426,16 @@ class MainActivity : ComponentActivity(), SettingsModel {
         prepareMessage = "Preparing…"
         thread(name = "prepare-apk") {
             val failure = runCatching {
-                val input = checkNotNull(contentResolver.openFileDescriptor(source, "r")) { "The APK can't be read" }
-                input.use {
-                    FileInputStream(it.fileDescriptor).channel.use { apk ->
-                        val output = checkNotNull(contentResolver.openOutputStream(target, "wt")) { "The copy can't be saved" }
-                        output.buffered().use { out -> ApkPermissions.rename(apk, out) }
+                val sourceFile = if (source.scheme == "file") source.path?.let(::java.io.File) else null
+                val output = checkNotNull(contentResolver.openOutputStream(target, "wt")) { "The copy can't be saved" }
+                output.buffered().use { out ->
+                    if (sourceFile != null) {
+                        FileInputStream(sourceFile).channel.use { apk -> ApkPermissions.rename(apk, out) }
+                    } else {
+                        val input = checkNotNull(contentResolver.openFileDescriptor(source, "r")) { "The APK can't be read" }
+                        input.use { pfd ->
+                            FileInputStream(pfd.fileDescriptor).channel.use { apk -> ApkPermissions.rename(apk, out) }
+                        }
                     }
                 }
             }.exceptionOrNull()

@@ -519,7 +519,7 @@ private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit)
                     rows += { shape ->
                         NavigationRow(
                             shape, R.drawable.ic_layers, "Install beside Messenger and Instagram",
-                            model.prepareMessage ?: "Choose an original Facebook APK before you patch it", Trailing.None,
+                            model.prepareMessage ?: "Use the installed Facebook app to prepare a copy for patching", Trailing.None,
                         ) { model.prepareApk() }
                     }
                     rows += { shape ->
@@ -537,7 +537,7 @@ private fun SectionScreen(model: SettingsModel, title: String, back: () -> Unit)
             item("beside") {
                 Footnote(
                     "Android refuses a patched Facebook while Messenger or Instagram from Meta is installed. This saves a copy " +
-                        "of the APK without that conflict. Patch the copy instead, with this module. For a bundle, choose its base.apk. " +
+                        "of the installed Facebook base APK without that conflict. Patch the copy instead, with this module. " +
                         "The patched app can't share a login with the others.",
                 )
             }
