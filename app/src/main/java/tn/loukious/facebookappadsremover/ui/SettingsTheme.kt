@@ -1,6 +1,5 @@
 package tn.loukious.facebookappadsremover.ui
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -8,12 +7,9 @@ import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -24,13 +20,13 @@ import tn.loukious.facebookappadsremover.R
 
 /** Spacing and shape tokens shared by every settings screen. */
 object Tokens {
-    val ScreenMargin = 8.dp
-    val RowGap = 2.dp
+    val ScreenMargin = 10.dp
+    val RowGap = 6.dp
     val RowPadding = 16.dp
     val RowMinHeight = 72.dp
-    val OuterCorner = 24.dp
+    val OuterCorner = 10.dp
     val InnerCorner = 4.dp
-    val HeaderCardCorner = 32.dp
+    val HeaderCardCorner = 12.dp
 }
 
 /**
@@ -71,50 +67,41 @@ private val SettingsTypography = Typography().let { base ->
     )
 }
 
-/** Neutral fallback palette for Android < 12 (no wallpaper colours). */
-private val FallbackDark: ColorScheme = darkColorScheme(
-    primary = Color(0xFFC6C7C7), onPrimary = Color(0xFF2F3131),
-    secondaryContainer = Color(0xFF46464A), onSecondaryContainer = Color(0xFFE3E2E6),
-    surface = Color(0xFF131313), onSurface = Color(0xFFE5E2E1),
-    surfaceContainerHigh = Color(0xFF2A2A2A), surfaceContainerHighest = Color(0xFF353535),
-    onSurfaceVariant = Color(0xFFC7C6CA), outline = Color(0xFF919094),
-)
-private val FallbackLight: ColorScheme = lightColorScheme(
-    primary = Color(0xFF5D5F5F), onPrimary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE3E2E6), onSecondaryContainer = Color(0xFF46464A),
-    surface = Color(0xFFFAF9F9), onSurface = Color(0xFF1B1C1C),
-    surfaceContainerHigh = Color(0xFFE9E8E7), surfaceContainerHighest = Color(0xFFE3E2E2),
-    onSurfaceVariant = Color(0xFF46474A), outline = Color(0xFF77777A),
+/** Cyberpunk HUD palette (CLEAN style). */
+private val CyberDark: ColorScheme = darkColorScheme(
+    primary = Color(0xFF00F0FF), onPrimary = Color(0xFF001418),
+    secondary = Color(0xFF1AFF64), onSecondary = Color(0xFF001A08),
+    secondaryContainer = Color(0xFF0F2A1A), onSecondaryContainer = Color(0xFF9AF0B8),
+    tertiary = Color(0xFFFF5E2B), onTertiary = Color(0xFF1A0600),
+    background = Color(0xFF05080D), onBackground = Color(0xFFE8F4F8),
+    surface = Color(0xFF05080D), onSurface = Color(0xFFE8F4F8),
+    surfaceContainer = Color(0xFF0A121A), surfaceContainerLow = Color(0xFF080E14),
+    surfaceContainerHigh = Color(0xFF0C141E), surfaceContainerHighest = Color(0xFF121D29),
+    onSurfaceVariant = Color(0xFF8FA3B3), outline = Color(0xFF35505E),
+    outlineVariant = Color(0xFF1E3440),
+    error = Color(0xFFFF5E5E),
 )
 
 /** Status card palette: green = working, amber = connecting. */
 data class StatusColors(val container: Color, val badge: Color, val onContainer: Color)
 
-fun okColors(dark: Boolean) = if (dark) {
-    StatusColors(Color(0xFF173D22), Color(0xFF3FB950), Color(0xFFC8F0D0))
-} else {
-    StatusColors(Color(0xFFD7F5DD), Color(0xFF1A7F37), Color(0xFF0B3D1A))
-}
+fun okColors(dark: Boolean) = StatusColors(
+    container = Color(0xFF0A1F12),
+    badge = Color(0xFF1AFF64),
+    onContainer = Color(0xFFB8F5CC),
+)
 
-fun waitColors(dark: Boolean) = if (dark) {
-    StatusColors(Color(0xFF3D3214), Color(0xFFD29922), Color(0xFFFBE7B0))
-} else {
-    StatusColors(Color(0xFFFFF0C2), Color(0xFF9A6700), Color(0xFF4A3300))
-}
+fun waitColors(dark: Boolean) = StatusColors(
+    container = Color(0xFF1E1608),
+    badge = Color(0xFFFFB020),
+    onContainer = Color(0xFFFBE7B0),
+)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
-    val context = LocalContext.current
-    val colors = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-            if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        dark -> FallbackDark
-        else -> FallbackLight
-    }
     MaterialExpressiveTheme(
-        colorScheme = colors,
+        colorScheme = CyberDark,
         motionScheme = MotionScheme.expressive(),
         typography = SettingsTypography,
         content = content,

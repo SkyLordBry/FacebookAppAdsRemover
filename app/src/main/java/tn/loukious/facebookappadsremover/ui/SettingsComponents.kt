@@ -16,6 +16,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -77,15 +79,15 @@ import java.text.NumberFormat
 import tn.loukious.facebookappadsremover.R
 import kotlin.math.floor
 
-/** Rounded group: big outer corners, small inner ones, so rows read as one card. */
+/** Cyberpunk cut-corner group shape. */
 fun groupShape(count: Int, index: Int): Shape {
     val o = Tokens.OuterCorner
     val i = Tokens.InnerCorner
     return when {
-        count == 1 -> RoundedCornerShape(o)
-        index == 0 -> RoundedCornerShape(o, o, i, i)
-        index == count - 1 -> RoundedCornerShape(i, i, o, o)
-        else -> RoundedCornerShape(i)
+        count == 1 -> CutCornerShape(o)
+        index == 0 -> CutCornerShape(topStart = o, topEnd = i, bottomEnd = i, bottomStart = i)
+        index == count - 1 -> CutCornerShape(topStart = i, topEnd = i, bottomEnd = o, bottomStart = i)
+        else -> CutCornerShape(i)
     }
 }
 
@@ -103,8 +105,8 @@ fun RowGroup(rows: List<@Composable (Shape) -> Unit>, modifier: Modifier = Modif
 @Composable
 fun SectionHeader(text: String) {
     Text(
-        text,
-        style = MaterialTheme.typography.titleSmall,
+        text.uppercase(),
+        style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
             .padding(start = Tokens.RowPadding + 4.dp, end = Tokens.RowPadding, top = 20.dp, bottom = 8.dp)
@@ -129,12 +131,14 @@ private fun RowSurface(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val accent = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
     Box(
         modifier
             .fillMaxWidth()
             .heightIn(min = Tokens.RowMinHeight)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .border(width = 1.dp, color = accent, shape = shape),
         contentAlignment = Alignment.CenterStart,
     ) { content() }
 }
@@ -357,8 +361,9 @@ fun StatusCard(state: ModuleState, detail: String?) {
     val pulse = remember(scope) { BadgePulse(scope) }
     Surface(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Tokens.ScreenMargin, vertical = 8.dp),
-        shape = RoundedCornerShape(Tokens.OuterCorner),
+        shape = CutCornerShape(topStart = 14.dp, bottomEnd = 14.dp),
         color = container,
+        border = androidx.compose.foundation.BorderStroke(1.dp, palette.badge.copy(alpha = 0.7f)),
     ) {
         Row(
             Modifier.padding(Tokens.RowPadding),
@@ -392,20 +397,20 @@ fun StatusCard(state: ModuleState, detail: String?) {
                 Column {
                     Text(
                         when (shown) {
-                            ModuleState.ACTIVE -> "Module active"
-                            ModuleState.CONNECTING -> "Connecting…"
-                            ModuleState.INACTIVE -> "Module not active"
+                            ModuleState.ACTIVE -> "MODULE ACTIVE"
+                            ModuleState.CONNECTING -> "CONNECTING…"
+                            ModuleState.INACTIVE -> "MODULE OFFLINE"
                         },
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
                         color = onContainer,
                     )
                     Text(
                         when (shown) {
-                            ModuleState.ACTIVE -> text ?: ""
+                            ModuleState.ACTIVE -> (text ?: "").ifBlank { "System ready" }
                             ModuleState.CONNECTING -> "Waiting for the Xposed framework"
                             ModuleState.INACTIVE -> "Enable it for Facebook in LSPosed or Vector"
                         },
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                         color = onContainer.copy(alpha = 0.85f),
                     )
                 }
