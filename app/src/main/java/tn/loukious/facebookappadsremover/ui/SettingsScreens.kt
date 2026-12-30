@@ -135,7 +135,7 @@ private sealed interface Screen {
     }
 }
 
-private const val REPO = "https://github.com/Loukious/FacebookAppAdsRemover"
+private const val REPO = "https://github.com/SkyLordBry/FacebookAppAdsRemover"
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -664,7 +664,7 @@ private fun AboutScreen(model: SettingsModel, back: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             RowGroup(listOf(
                 { s -> NavigationRow(s, R.drawable.ic_history, "Changelog", "Release notes for every version", Trailing.External) { model.openUrl("$REPO/releases") } },
-                { s -> NavigationRow(s, R.drawable.ic_terminal, "Source code", "Loukious/FacebookAppAdsRemover", Trailing.External) { model.openUrl(REPO) } },
+                { s -> NavigationRow(s, R.drawable.ic_terminal, "Source code", "SkyLordBry/FacebookAppAdsRemover", Trailing.External) { model.openUrl(REPO) } },
                 { s -> NavigationRow(s, R.drawable.ic_bug, "Report a problem or suggest a feature", "Opens an issue on GitHub", Trailing.External) { model.openUrl("$REPO/issues") } },
             ))
         }
