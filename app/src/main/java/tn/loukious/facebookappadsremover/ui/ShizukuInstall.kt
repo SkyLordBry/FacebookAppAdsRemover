@@ -68,11 +68,22 @@ object ShizukuInstall {
     private fun shellQuote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
     private fun runShizuku(command: String): Triple<Int, String, String> {
-        val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
+        val process = newProcess(arrayOf("sh", "-c", command))
         val stdout = process.inputStream.bufferedReader().readText()
         val stderr = process.errorStream.bufferedReader().readText()
         val code = process.waitFor()
         runCatching { process.destroy() }
         return Triple(code, stdout.trim(), stderr.trim())
+    }
+
+    private fun newProcess(cmd: Array<String>): Process {
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess",
+            Array<String>::class.java,
+            Array<String>::class.java,
+            String::class.java
+        )
+        method.isAccessible = true
+        return method.invoke(null, cmd, null, null) as Process
     }
 }
